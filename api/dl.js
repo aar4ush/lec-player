@@ -3,6 +3,7 @@
 // - rewrites .m3u8 playlists so every segment / key also goes through this proxy
 export const config = { runtime: 'edge' };
 
+const RWA_REFERER = 'https://rojgarwithankit.co.in/'; // Referer sent to the RWA media CDN (change here if it returns 403)
 const KEY = '3005temp'; // must match k= in PX() inside index.html
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -24,7 +25,7 @@ export default async function handler(req) {
   try { target = new URL(u); } catch { return new Response('Bad url', { status: 400, headers: cors }); }
 
   const rf = p.get('r');
-  const h = new Headers({ 'user-agent': UA, accept: '*/*', referer: rf && /^https?:\/\//i.test(rf) ? rf : (/uacdn\.net$/i.test(target.hostname) ? 'https://studyuk.online/' : target.origin + '/') });
+  const h = new Headers({ 'user-agent': UA, accept: '*/*', referer: rf && /^https?:\/\//i.test(rf) ? rf : (/uacdn\.net$/i.test(target.hostname) ? 'https://studyuk.online/' : /(^|\.)rojgarwithankit\.co\.in$/i.test(target.hostname) ? RWA_REFERER : target.origin + '/') });
   const range = req.headers.get('range');
   if (range) h.set('range', range);
 
