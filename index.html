@@ -208,7 +208,6 @@ const fmt=t=>{if(!isFinite(t))return'0:00';t=Math.max(0,t|0);const h=t/3600|0,m=
 const sec=v=>typeof v==='number'?v:String(v).split(':').reduce((a,b)=>a*60+ +b,0);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const SPEEDS=Array.from({length:56},(_,i)=>(i+5)/10),QORDER=['auto','360p','480p','720p','1080p'];
-const FORCEPX=/\/\/[^\/]*rojgarwithankit\.co\.in\//i;/* hosts that need the proxy (Referer / CORS) */
 const LOC=/^https?:$/.test(location.protocol),PX=u=>'api/dl?k=3005temp&u='+encodeURIComponent(u)+(/\/\/[^\/]*uacdn\.net\//i.test(u)?'&r='+encodeURIComponent('https://studyuk.online/'):'');
 const normUrl=u=>{u=String(u||'').trim();if(/^blob:/i.test(u))return u;const m=u.match(/https?:\/\/[^\s"'<>]+/i);if(m)u=m[0];try{const x=new URL(u),h=x.hostname.replace(/^www\./,'');
 if(h==='player.uacdn.net'||h==='uamedia.uacdn.net'||h==='studyuk.online'){let id=x.searchParams.get('uid');if(!id){const lr=u.match(/lesson-raw\/([A-Za-z0-9]{8,})/);if(lr)id=lr[1]}if(!id&&h==='studyuk.online'){const iu=x.searchParams.get('url');const lr=iu&&iu.match(/lesson-raw\/([A-Za-z0-9]{8,})/);if(lr)id=lr[1]}if(id&&!/\/slides_pdf\//.test(x.pathname))return 'https://uamedia.uacdn.net/lesson-raw/'+id+'/output.webm'}
@@ -306,7 +305,7 @@ setSrc(url,t,play){const v=this.v;url=normUrl(url);this.src0=url;this.px=0;this.
 const vi=vmId(url);if(vi){try{v.pause();v.removeAttribute('src');v.load()}catch{}return this.vmOn(vi.id,vi.h)}
 const tok=this.tok=(this.tok||0)+1;this.go(url,tok)}
 async go(url,tok){const v=this.v;let kind=mediaKind(url);if(kind==='?')kind=await this.sniff(url);if(tok!==this.tok)return;
-const web=/^https?:\/\//i.test(url),mixed=web&&LOC&&location.protocol==='https:'&&/^http:\/\//i.test(url);const fpx=mixed||(web&&LOC&&FORCEPX.test(url));if(fpx)this.px=1;const src=fpx?PX(url):url;
+const web=/^https?:\/\//i.test(url),mixed=web&&LOC&&location.protocol==='https:'&&/^http:\/\//i.test(url);if(mixed)this.px=1;const src=mixed?PX(url):url;
 if(kind==='hls')return this.hlsPlay(url,src);if(kind==='dash')return this.dashPlay(src);v.src=src;v.load()}
 async sniff(url){if(!LOC||!/^https?:\/\//i.test(url))return 'file';const ac=new AbortController(),to=setTimeout(()=>ac.abort(),7000);try{const r=await fetch(PX(url),{headers:{Range:'bytes=0-2047'},signal:ac.signal});const ct=r.headers.get('content-type')||'';
 if(/mpegurl/i.test(ct))return 'hls';if(/dash\+xml/i.test(ct))return 'dash';if(/^(video|audio)\//i.test(ct))return 'file';const rd=r.body.getReader(),{value}=await rd.read();rd.cancel().catch(()=>{});const tx=new TextDecoder().decode((value||new Uint8Array()).slice(0,2048));
@@ -536,7 +535,7 @@ const course={title:RB.title,subjects:RB.subjects.map(s=>({title:s.title,chapter
 const stub=l=>l?{id:l.id,title:l.title}:null;
 window.rwaLecture=id=>{const i=byId.get(String(id));if(i==null)return null;const l=flat[i];
 return{id:l.id,title:l.title,videoUrl:l.video,quality:{},poster:l.thumb||'',duration:l.dur,
-attachments:(l.pdfs||[]).map(p=>({title:p.title||'Notes (PDF)',url:LOC?PX(p.url):p.url})),
+attachments:(l.pdfs||[]).map(p=>({title:p.title||'Notes (PDF)',url:p.url})),
 chapters:[],course,lectures:[],previousLecture:stub(flat[i-1]),nextLecture:stub(flat[i+1]),downloadUrl:l.video}};
 const q=new URLSearchParams(location.search),lastId=(LecturePlayer.last()||{}).id;
 const startId=byId.has(String(q.get('lec')))?q.get('lec'):byId.has(String(lastId))?lastId:flat[0].id;
