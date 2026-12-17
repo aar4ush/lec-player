@@ -226,7 +226,7 @@ body{margin:0;background:#0b0c11;color:var(--lp-text);font-family:system-ui,-app
 /* exact reference layout */
 .lp,.lp .lp-title,.lp .lp-times,.lp .lp-menu{font-family:sans-serif}
 .lp .lp-tap{background:#0006;transition:background .25s}.lp.idle .lp-tap,.lp.locked .lp-tap{background:none}
-.lp .lp-top [data-a=lec],.lp .lp-top [data-a=dl],.lp .lp-top [data-a=more]{display:none!important}
+.lp .lp-top [data-a=lec],.lp .lp-top [data-a=cast]{display:none!important}
 .lp .lp-ctl button:hover,.lp .lp-mid button:hover,.lp .lp-top button:hover{background:none}
 .lp .lp-mid [data-a=play]:hover{background:#fff}
 .lp.lp .lp-top{padding:max(20px,env(safe-area-inset-top)) 12px 20px;gap:14px;background:#0008}
@@ -259,6 +259,16 @@ body{margin:0;background:#0b0c11;color:var(--lp-text);font-family:system-ui,-app
 .lp.lp.locked .lp-side button[data-a=lock]::after{content:"Tap to Unlock"}
 .lp.failed:not(.locked) .lp-side{display:none}
 @media(max-width:600px){.lp.lp:not(.locked) .lp-side button[data-a=lock]::after{content:none}}
+/* three dot menu */
+.lp.lp .lp-top [data-a=more][data-empty="1"]{display:none}
+.lp.lp .lp-menu.more{top:68px;width:240px;padding:8px;border-radius:18px;background:#0d0e12;border:1px solid #ffffff1f}
+.lp.lp .lp-menu.more .lp-row{display:flex;align-items:center;justify-content:flex-start;gap:16px;width:100%;height:48px;padding:0 14px;font-size:16px}
+.lp.lp .lp-menu.more .lp-row svg{width:22px;height:22px}
+@media(max-width:600px){.lp.lp .lp-menu.more{top:54px}}
+/* features shown outside settings */
+.lp.lp.lp .lp-ctl [data-a=spd],.lp.lp.lp .lp-ctl [data-a=aud],.lp.lp.lp .lp-ctl [data-a=zm],.lp.lp.lp .lp-ctl [data-a=lec]:not([hidden]){display:grid;place-items:center;color:#fff;font:600 14px sans-serif}
+.lp.lp.lp .lp-ctl [data-a=aud].on{color:#a59bff}
+@media(max-width:600px){.lp.lp.lp .lp-ctl [data-a=play],.lp.lp.lp .lp-ctl [data-a=next],.lp.lp.lp .lp-ctl [data-a=fwd10]{display:none}.lp.lp.lp .lp-ctl{justify-content:space-between}.lp.lp.lp .lp-ctl .lp-sp{display:none}}
 </style></head>
 <body>
 <div class="demo"><div class="app-bar"><img src="icon-192.png" alt="Logo"><b>Lecture Player</b><button id="dlBtn" type="button" aria-label="Downloads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M5 20h14"/></svg><i></i></button><button id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Install App</span></button></div>
@@ -297,8 +307,8 @@ r.innerHTML=`<video playsinline webkit-playsinline preload="metadata"></video><d
 <div class="lp-side"><button data-a="lock" aria-label="Lock controls">${ic('unlock')}</button><button data-a="side" aria-label="Toggle sidebar" hidden>${ic('side')}</button></div>
 <div class="lp-mid"><button data-a="prev" aria-label="Previous or restart">${ic('sprev')}</button><button data-a="back10" aria-label="Back 10 seconds">${ic('b10')}</button><button data-a="play" aria-label="Play">${ic('play')}</button><button data-a="fwd10" aria-label="Forward 10 seconds">${ic('f10')}</button><button data-a="next" aria-label="Next lecture">${ic('snext')}</button></div>
 <div class="lp-bot"><div class="lp-prog"><div class="lp-bar"><div class="lp-track"><div class="lp-buf"></div><div class="lp-fill"></div></div><div class="lp-thumb"></div><div class="lp-tip">00:00</div></div></div>
-<div class="lp-ctl"><button data-a="play" aria-label="Play or pause">${ic('play')}</button><button data-a="next" aria-label="Next lecture">${ic('snext')}</button><button data-a="fwd10" aria-label="Forward 10 seconds">${ic('f10')}</button><div class="lp-times"><span class="lp-cur">00:00</span><i>·</i><span class="lp-dur">00:00</span></div><span class="lp-sp"></span><button data-a="shuf" aria-label="Shuffle">${ic('shuf')}</button><button data-a="rep" aria-label="Repeat">${ic('rep')}</button><span class="lp-vwrap"><button data-a="mute" aria-label="Mute">${ic('vol')}</button><input class="lp-vol" type="range" min="0" max="1" step=".05" aria-label="Volume"></span><button data-a="set" aria-label="Settings">${ic('gear')}</button><button data-a="asp" aria-label="Aspect ratio">${ic('asp')}</button><button data-a="hd" aria-label="Video quality">${ic('hd')}</button><button data-a="pip" aria-label="Picture in picture">${ic('pip')}</button><button data-a="fs" aria-label="Fullscreen">${ic('fs')}</button></div></div>
-<div hidden><button class="ai" data-a="ai"></button><button data-a="spd"></button><button data-a="tl"></button><button data-a="aud"></button></div>
+<div class="lp-ctl"><button data-a="play" aria-label="Play or pause">${ic('play')}</button><button data-a="next" aria-label="Next lecture">${ic('snext')}</button><button data-a="fwd10" aria-label="Forward 10 seconds">${ic('f10')}</button><div class="lp-times"><span class="lp-cur">00:00</span><i>·</i><span class="lp-dur">00:00</span></div><span class="lp-sp"></span><button data-a="shuf" aria-label="Shuffle">${ic('shuf')}</button><button data-a="rep" aria-label="Repeat">${ic('rep')}</button><span class="lp-vwrap"><button data-a="mute" aria-label="Mute">${ic('vol')}</button><input class="lp-vol" type="range" min="0" max="1" step=".05" aria-label="Volume"></span><button data-a="spd" aria-label="Playback speed">1x</button><button data-a="aud" aria-label="Audio only">${ic('aud')}</button><button data-a="lec" aria-label="Lecture list">${ic('list')}</button><button data-a="zm" aria-label="Zoom fit or fill">${ic('zm')}</button><button data-a="set" aria-label="Settings">${ic('gear')}</button><button data-a="asp" aria-label="Aspect ratio">${ic('asp')}</button><button data-a="hd" aria-label="Video quality">${ic('hd')}</button><button data-a="pip" aria-label="Picture in picture">${ic('pip')}</button><button data-a="fs" aria-label="Fullscreen">${ic('fs')}</button></div></div>
+<div hidden><button class="ai" data-a="ai"></button><button data-a="tl"></button></div>
 <div class="lp-menu" data-m="set"></div><div class="lp-menu more" data-m="more"></div><div class="lp-panel"></div><div class="lp-toast"></div>`;
 const q=s=>r.querySelector(s);this.q=q;this.v=q('video');this.title=q('.lp-title');this.cur=q('.lp-cur');this.dur=q('.lp-dur');this.fill=q('.lp-fill');this.buf=q('.lp-buf');this.thumb=q('.lp-thumb');this.tip=q('.lp-tip');this.bar=q('.lp-bar');this.vsl=q('.lp-vol');this.panel=q('.lp-panel');this.toastEl=q('.lp-toast');this.m={set:q('[data-m=set]'),more:q('[data-m=more]')};
 if(this.o.onToggleSidebar)q('[data-a=side]').hidden=false;if(!this.o.onAskAI)q('[data-a=ai]').hidden=true}
@@ -362,7 +372,7 @@ if(h){e.preventDefault();this.show()}}
 load(d){this.save();this.d=Object.assign({quality:{},attachments:[],chapters:[],lectures:[],previousLecture:null,nextLecture:null,downloadUrl:null},d);d=this.d;this.id=d.id||d.videoUrl;this.r.classList.remove('failed');this.closeAll();this.lv=[];this.retried=0;this.setZoom(1,0,0,0);
 this.title.textContent=d.title||'';this.v.poster=d.poster||'';this.dur.textContent=typeof d.duration==='string'?d.duration:'0:00';
 this.qs=QORDER.filter(k=>k==='auto'||d.quality[k]);this.hasMap=this.qs.length>1;this.cq=QORDER.includes(this.qSel)?this.qSel:'auto';
-this.q('.lp-top [data-a=dl]').style.display=(d.downloadUrl||this.o.onDownload)&&!d.offline?'':'none';this.r.querySelectorAll('[data-a=next]').forEach(x=>x.disabled=!d.nextLecture&&!(this.shuf&&this.all().length>1));this.q('[data-a=tl]').hidden=!d.chapters.length;this.q('[data-a=lec]').hidden=!(d.course?.subjects?.length||d.lectures.length);this.q('[data-a=more]').dataset.empty=d.attachments.length||d.downloadUrl||this.o.onDownload?'':'1';
+this.q('.lp-top [data-a=dl]').style.display=(d.downloadUrl||this.o.onDownload)&&!d.offline?'':'none';this.r.querySelectorAll('[data-a=next]').forEach(x=>x.disabled=!d.nextLecture&&!(this.shuf&&this.all().length>1));this.q('[data-a=tl]').hidden=!d.chapters.length;this.q('.lp-ctl [data-a=lec]').hidden=!(d.course?.subjects?.length||d.lectures.length);this.q('[data-a=more]').dataset.empty=d.attachments.length||d.downloadUrl||this.o.onDownload?'':'1';
 this.v.volume=this.vol;this.vsl.value=this.vol;
 this.saved=ls.get('lp:pos:'+this.id,0);this.offer=true;
 this.setSrc(this.urlFor(this.cq),0,!!d.autoplay);this.v.playbackRate=this.speed;this.labels();this.icons();this.draw();this.show()}
@@ -499,7 +509,7 @@ const O={sp:SPEEDS.map(x=>[x,x+'x',x===this.speed]),q:this.qualityOpts().map(k=>
 const st=m.querySelector('.lp-opt')?m.scrollTop:null;
 m.innerHTML=`<button class="lp-row back" data-s="">${ic('back')}<span>${T[s]}</span></button>${O[s].map(o=>`<button class="lp-opt ${o[2]?'on':''}" data-o="${o[0]}"><span>${o[1]}</span><i class="rd"></i></button>`).join('')}`;
 if(st!=null)m.scrollTop=st;else{const on=m.querySelector('.lp-opt.on');m.scrollTop=on?on.offsetTop-m.clientHeight/2+27:0}}
-renderMore(){const d=this.d,dl=d.downloadUrl||this.o.onDownload,R=(a,i,l)=>`<button class="lp-row" data-a="${a}">${ic(i)}${l}</button>`;this.m.more.innerHTML=(d.chapters.length?R('tl','tl','Timeline'):'')+(d.attachments.length?R('att','att','Attachments'):'')+R('pip','pip','Picture in picture')}
+renderMore(){const d=this.d,dl=d.downloadUrl||this.o.onDownload,R=(a,i,l)=>`<button class="lp-row" data-a="${a}">${ic(i)}${l}</button>`;this.m.more.innerHTML=(d.chapters.length?R('tl','tl','Timeline'):'')+(d.attachments.length?R('att','att','Attachments'):'')+(dl&&!d.offline?R('dl','dl','Download'):'')}
 openPanel(k){const d=this.d,P=this.panel;let h='',t='';
 if(k==='tl'){t='Timeline';h=d.chapters.length?d.chapters.map((c,i)=>`<button class="lp-item" data-t="${sec(c.time??c.start)}" data-i="${i}"><b>${fmt(sec(c.time??c.start))}</b><span>${esc(c.title)}</span></button>`).join(''):'<div class="lp-empty">No timeline for this lecture.</div>'}
 if(k==='att'){t='Attachments';h=d.attachments.length?d.attachments.map(a=>`<a class="lp-item" href="${esc(a.url)}" target="_blank" rel="noopener">${ic('att')}<span>${esc(a.title||a.name||'Attachment')}${a.size?`<small>${esc(a.size)}</small>`:''}</span></a>`).join(''):'<div class="lp-empty">No attachments for this lecture.</div>'}
